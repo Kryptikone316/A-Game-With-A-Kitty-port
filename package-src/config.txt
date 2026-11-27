@@ -1,0 +1,25 @@
+# A Game with a Kitty: settings. The launcher's Settings screen changes these (and rewrites this file);
+# they can also be edited by hand. Delete the file to get the normal settings back.
+
+# Sound effects and music, on or off, and the loudness of both together, 0 to 100.
+sounds = on
+music = on
+volume = 100
+
+# Game steps (and pictures) a second: 25 to 50, in fives. 50 is the original, full speed. This is the speed of
+# the whole game: lower numbers play slower and are easier on the busy places.
+fps = 50
+
+# Scenery behind the first cave and Lake Asgath, the two heaviest places. Only the picture changes.
+#   full   all of it, as in the original
+#   fewer  one see-through layer less (normal)
+#   sky    as little as possible
+background = fewer
+
+# The handheld's single processor core mixes the music while it runs the game.
+#   light  half the work; the music loses a little of its brightness (normal)
+#   full   mixed at full quality
+music_mixing = light
+
+# For testing: "on" lets L2 step through the three background settings while playing.
+background_button = off

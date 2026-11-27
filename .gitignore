@@ -1,0 +1,6 @@
+__pycache__/
+work/
+build-*/
+!build-*.sh
+package/
+*.gcda
