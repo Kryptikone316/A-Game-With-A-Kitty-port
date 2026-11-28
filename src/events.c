@@ -15,6 +15,7 @@ typedef struct {
     unsigned gen;
     unsigned stamp[MAX_OBJECTS];
     InstList sel[MAX_OBJECTS];
+    int pair;                   /* which of an action's copies is being worked on, counted from the newest */
 } Ctx;
 
 static Ctx* ctxs[MAX_DEPTH];
@@ -153,10 +154,11 @@ static V apply(int op, V a, V b) {
     }
 }
 
-/* the instance an expression or a relative position means: the one being processed if it is that object, else one
- * of the selected. Where the row has not narrowed the object, that is the NEWEST one, as in the original: the levels
- * keep spare copies of objects far outside the frame, made before the real ones, and the tower's doors send the
- * player to "the other door" by name only. (Which one the original takes from a narrowed list is not measured.) */
+/* The instance an expression or a relative position means: the one being processed if it is that object, else one
+ * of the selected. The original counts copies from the NEWEST, and pairs them off with the copies an action is working
+ * through: its first (newest) takes the newest, its second the next, and so on round. So one player sent to "the other
+ * door" gets the newest copy - the levels keep older spares far outside the frame - and each chain's middle piece goes
+ * between that chain's own two ends. Outside an action's loop it is simply the newest. */
 static Inst* ref_inst(Ctx* c, Inst* self, int word, int type) {
     const uint16_t* ids;
     int n, i, k;
@@ -167,7 +169,7 @@ static Inst* ref_inst(Ctx* c, Inst* self, int word, int type) {
             InstList* s;
             if (k == 0 && c->stamp[ids[i]] != c->gen) continue;      /* first prefer objects the row has narrowed */
             s = selection(c, ids[i]);
-            if (s->n) return s->v[k == 0 ? 0 : s->n - 1];
+            if (s->n) return s->v[s->n - 1 - c->pair % s->n];
         }
     }
     return NULL;
@@ -734,7 +736,9 @@ static void action(Ctx* c, const Ace* a, int program) {
             for (i = 0; i < s->n && nt < MAX_INST; i++) t[nt++] = s->v[i];
         }
         if (a->t == OT_ACTIVE && (a->n == 49 || a->n == 50) && nt > 1) { inst_bring_all(t, nt, a->n == 49); return; }
-        for (i = 0; i < nt; i++) object_action(c, t[i], a, index++);
+        /* (the list runs oldest first, so the newest of it is pair 0) */
+        for (i = 0; i < nt; i++) { c->pair = nt - 1 - i; object_action(c, t[i], a, index++); }
+        c->pair = 0;
         return;
     }
     switch (a->t * 256 - a->n) {

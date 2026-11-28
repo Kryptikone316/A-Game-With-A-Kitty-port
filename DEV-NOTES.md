@@ -62,10 +62,13 @@ original's own overlap test), `--snap`, `--constant`, `--restore`, `--nudge`, `-
   "jump to picture n": the death sequence (rewinds at picture 2 until the countdown restarts the game), attacks,
   doors, switches, two enemies.
 - Ink 2 = the sprite's colours inverted (the death flash; the only ink the events set besides normal).
-- An expression or a relative position naming an object the row has NOT narrowed means its newest instance. Levels
-  hold spare copies outside the frame, made first: taking the oldest sent the tower's doors to empty sky. Measured
-  on the first tower's lower door (387 of 599 pictures identical, mean difference 70 pixels, against 109 and
-  22,203); all other recordings are unchanged. The order within a narrowed list is not measured.
+- An expression or a relative position naming another object counts that object's instances from the NEWEST and
+  pairs them with the instances an action is working through: the action's newest takes the newest, the next takes
+  the next, wrapping round. One player sent to "the other door" so gets the newest door (levels hold older spares
+  outside the frame; taking the oldest sent the tower's doors to empty sky: lower door 109 -> 387 of 599 identical),
+  and each of Tower 2's chains gets its middle piece between its own post and ball (whole chain identical in the
+  matched pictures; two chain recordings improved, 21 others unchanged). Subject order in other actions (such as
+  "spread value") is not measured.
 - "Create X at Y" creates one X per selected Y. A destroyed object stays selectable until the end of the event pass.
 - Backdrops painted later with "not an obstacle" CLEAR the obstacle map under them.
 - Solid backdrops placed PAST a level's edges count. Beside the first areas' way out stands a wall just outside the
@@ -121,8 +124,8 @@ tick). The handheld has one 74Kc core, and the music mixer shares it.
   order, camera still; not explained), and play diverges at tick 703. Cave 1 is not diagnosed. Lake Asgath has brief
   mismatches, the first over 500 pixels at tick 1195.
 - A death on a hazard in the Plain: the blinking and restart run one tick early. A death in the first town matches.
-- Tower 2's swinging chains: the middle pieces are not matched to their own chain and stack in two places. The
-  original may pair the nth copy with the nth; not tested. No event row checks those pieces.
+- Tower 2's spiked balls: their spinning picture is out of step with the original in some ticks (positions of the
+  chains match).
 - Tower 1 / Windy Whiskers, tick 99: the area banner's box vanishes one tick before its text (cosmetic).
 - See-through blending rounds one 16-bit colour step differently (invisible).
 - Event row flag 0x0080 is on nearly every row that creates an object or plays a sound; its meaning is unknown.
