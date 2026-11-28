@@ -153,7 +153,10 @@ static V apply(int op, V a, V b) {
     }
 }
 
-/* the instance an expression means: the one being processed if it is that object, else the first selected */
+/* the instance an expression or a relative position means: the one being processed if it is that object, else one
+ * of the selected. Where the row has not narrowed the object, that is the NEWEST one, as in the original: the levels
+ * keep spare copies of objects far outside the frame, made before the real ones, and the tower's doors send the
+ * player to "the other door" by name only. (Which one the original takes from a narrowed list is not measured.) */
 static Inst* ref_inst(Ctx* c, Inst* self, int word, int type) {
     const uint16_t* ids;
     int n, i, k;
@@ -164,7 +167,7 @@ static Inst* ref_inst(Ctx* c, Inst* self, int word, int type) {
             InstList* s;
             if (k == 0 && c->stamp[ids[i]] != c->gen) continue;      /* first prefer objects the row has narrowed */
             s = selection(c, ids[i]);
-            if (s->n) return s->v[0];
+            if (s->n) return s->v[k == 0 ? 0 : s->n - 1];
         }
     }
     return NULL;
