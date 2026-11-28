@@ -361,6 +361,7 @@ int inst_overlap_at(const Inst* a, const Inst* b, int bx, int by, int bx1, int b
 }
 
 int mask_at(int x, int y) {
+    x -= G.mask_x; y -= G.mask_y;
     if (x < 0 || y < 0 || x >= G.mask_w || y >= G.mask_h) return 0;
     return G.mask[(size_t)y * G.mask_w + x];
 }
@@ -385,6 +386,7 @@ static int wall_test(const Inst* in) {
     if (!inst_box(in, &ax, &ay, &aw, &ah)) return 0;
     im = &A.img[in->image];
     fine = is_fine(in);
+    ax -= G.mask_x; ay -= G.mask_y;                       /* from here on, positions in the map */
     x0 = ax < 0 ? 0 : ax; y0 = ay < 0 ? 0 : ay;
     x1 = ax + aw > G.mask_w ? G.mask_w : ax + aw; y1 = ay + ah > G.mask_h ? G.mask_h : ay + ah;
     if (x0 >= x1 || y0 >= y1) return 0;
@@ -415,37 +417,62 @@ int inst_overlap_backdrop(Inst* in) {
     return in->wall_hit;
 }
 
+/* The size of a backdrop piece that goes into the obstacle map (0 = it does not). */
+static int wall_piece(const Placed* p, int* w, int* h, const Image** im) {
+    const Object* o = &A.obj[p->obj];
+    *im = NULL;
+    if (!o->used || o->type > OT_BACKDROP || o->obstacle > 3 || p->link) return 0;
+    if (o->type == OT_BACKDROP) {
+        if (o->image >= MAX_IMAGES) return 0;
+        *im = &A.img[o->image]; *w = (*im)->w; *h = (*im)->h;
+    } else {
+        *w = o->w; *h = o->h;
+        if (o->fill == 3 && o->image >= 0 && o->image < MAX_IMAGES) *im = &A.img[o->image];
+    }
+    return 1;
+}
+
 /* The level's obstacle map, painted from the backdrop objects in their order: kinds 1 (obstacle) and 2 (platform)
- * are solid, 3 is a ladder, and a backdrop that is "not an obstacle" clears what an earlier one put there. */
+ * are solid, 3 is a ladder, and a backdrop that is "not an obstacle" clears what an earlier one put there.
+ * The map reaches past the level's edges wherever the level's makers put solid pieces there. They do count in the
+ * original: beside the first areas' way out stands a wall just outside the left edge, with a gap for the way out,
+ * and without it a high jump sails past the exit and falls for ever. */
+#define MASK_REACH 640                       /* how far past an edge a piece is still taken in */
 static void build_mask(const Frame* f) {
-    int i;
+    int i, left = 0, top = 0, right = f->w, bottom = f->h;
+    const Image* im;
+    int w, h;
+    for (i = 0; i < f->nplaced; i++) {
+        const Placed* p = &f->placed[i];
+        if (!wall_piece(p, &w, &h, &im) || !A.obj[p->obj].obstacle) continue;
+        if (p->x < left) left = p->x;
+        if (p->y < top) top = p->y;
+        if (p->x + w > right) right = p->x + w;
+        if (p->y + h > bottom) bottom = p->y + h;
+    }
+    if (left < -MASK_REACH) left = -MASK_REACH;
+    if (top < -MASK_REACH) top = -MASK_REACH;
+    if (right > f->w + MASK_REACH) right = f->w + MASK_REACH;
+    if (bottom > f->h + MASK_REACH) bottom = f->h + MASK_REACH;
     free(G.mask);
-    G.mask_w = f->w; G.mask_h = f->h;
-    G.mask = calloc((size_t)f->w, (size_t)f->h);
+    G.mask_x = left; G.mask_y = top; G.mask_w = right - left; G.mask_h = bottom - top;
+    G.mask = calloc((size_t)G.mask_w, (size_t)G.mask_h);
     if (!G.mask) { fprintf(stderr, "kitty: out of memory\n"); exit(1); }
     for (i = 0; i < f->nplaced; i++) {
         const Placed* p = &f->placed[i];
         const Object* o = &A.obj[p->obj];
-        const Image* im = NULL;
-        int w, h, x, y, kind, usemask, ox = p->x, oy = p->y;
-        if (!o->used || o->type > OT_BACKDROP || o->obstacle > 3 || p->link) continue;
+        int x, y, kind, usemask;
+        if (!wall_piece(p, &w, &h, &im)) continue;
         kind = o->obstacle == 3 ? 2 : o->obstacle ? 1 : 0;
-        if (o->type == OT_BACKDROP) {
-            if (o->image >= MAX_IMAGES) continue;
-            im = &A.img[o->image]; w = im->w; h = im->h;
-        } else {
-            w = o->w; h = o->h;
-            if (o->fill == 3 && o->image >= 0 && o->image < MAX_IMAGES) im = &A.img[o->image];
-        }
         usemask = o->colmode == 0 && (o->inkflags & 0x1000) && im && im->w;
         for (y = 0; y < h; y++) {
-            int fy = oy + y;
-            if (fy < 0 || fy >= f->h) continue;
+            int my = p->y + y - top;
+            if (my < 0 || my >= G.mask_h) continue;
             for (x = 0; x < w; x++) {
-                int fx = ox + x;
-                if (fx < 0 || fx >= f->w) continue;
+                int mx = p->x + x - left;
+                if (mx < 0 || mx >= G.mask_w) continue;
                 if (usemask && !im->mask[(y % im->h) * im->w + (x % im->w)]) continue;
-                G.mask[(size_t)fy * f->w + fx] = (uint8_t)kind;
+                G.mask[(size_t)my * G.mask_w + mx] = (uint8_t)kind;
             }
         }
     }

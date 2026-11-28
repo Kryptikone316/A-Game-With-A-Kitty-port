@@ -64,6 +64,11 @@ original's own overlap test), `--snap`, `--constant`, `--restore`, `--nudge`, `-
 - Ink 2 = the sprite's colours inverted (the death flash; the only ink the events set besides normal).
 - "Create X at Y" creates one X per selected Y. A destroyed object stays selectable until the end of the event pass.
 - Backdrops painted later with "not an obstacle" CLEAR the obstacle map under them.
+- Solid backdrops placed PAST a level's edges count. Beside the first areas' way out stands a wall just outside the
+  left edge, with a gap for the way out; without it a high jump sails over the exit and falls for ever. The
+  obstacle map therefore covers them (up to 640 px past an edge). Measured at the Plain's left edge: airborne, the
+  original holds the player at x = 4; same jump, 150 of 150 pictures identical. All 14 recordings are unchanged.
+  The right, top and bottom edges follow the same rule but were not measured separately.
 - Decimal constants: the single-precision copy is used, and results are narrowed to float before truncation.
 - Lives pictures ignore the image hotspot. Quick-backdrop solid fills honour semi-transparency.
 - 50 ticks a second.

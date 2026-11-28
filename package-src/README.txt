@@ -24,6 +24,8 @@ CONTROLS
   START ............ pause
   SELECT ........... back to the title screen; on the title screen, to the opening menu (Esc)
   SELECT + START ... hold half a second to leave at once
+  To talk, stand beside the character, facing them. For switches and save points, stand in
+  front of them.
 
 THE OPENING MENU
   Play Game ........ start the game with your settings

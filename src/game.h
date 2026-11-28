@@ -59,6 +59,7 @@ typedef struct {
     InstList by_obj[MAX_OBJECTS];
     uint8_t* mask;              /* level collision map, 1 = solid, 2 = ladder */
     int mask_w, mask_h;
+    int mask_x, mask_y;         /* the level position of the map's first pixel: 0 or negative (walls past the edges) */
     uint32_t* solid;            /* the solid part of the mask, one bit per pixel */
     uint8_t group_on[8192];     /* by row index of the group-start row */
     unsigned box_changes[MAX_OBJECTS];   /* per type: goes up when a rectangle changes (live or as drawn), or by_obj
